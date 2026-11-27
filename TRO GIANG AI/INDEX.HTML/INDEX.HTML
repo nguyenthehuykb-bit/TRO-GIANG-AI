@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Trợ Giảng AI - Hán ngữ Thế Huy Kinh Bắc</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #071930;
+      --bg-card: #0c2444;
+      --gold: #f2c94c;
+      --gold-soft: #fae196;
+      --border-gold: rgba(242, 201, 76, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background-color: #030d1a;
+      color: #f8fafc;
+      font-family: 'Montserrat', sans-serif;
+      display: flex;
+      justify-content: center;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    .hanzi {
+      font-family: "KaiTi", "STKaiti", serif !important;
+      font-weight: normal !important;
+      font-size: 1.25em;
+      color: var(--gold-soft);
+    }
+
+    .chat-container {
+      width: 100%;
+      max-width: 560px;
+      height: 100dvh;
+      background: var(--bg-main);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+    }
+
+    header {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-gold);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: rgba(7, 25, 48, 0.96);
+      flex-shrink: 0;
+    }
+
+    header h1 {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .top-btn {
+      background: rgba(242, 201, 76, 0.12);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-soft);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .top-btn.primary {
+      background: linear-gradient(135deg, #f2c94c, #d4af37);
+      color: #071930;
+      border: none;
+    }
+
+    #sharedBanner {
+      display: none;
+      background: rgba(16, 185, 129, 0.18);
+      border-bottom: 1px solid rgba(16, 185, 129, 0.45);
+      color: #a7f3d0;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    #sharedBanner.show { display: flex; }
+
+    #chatBox {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 14px 24px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    #chatBox::-webkit-scrollbar { width: 4px; }
+    #chatBox::-webkit-scrollbar-thumb { background: var(--border-gold); border-radius: 99px; }
+
+    .msg {
+      padding: 12px 15px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.65;
+      word-wrap: break-word;
+    }
+    .msg-ai {
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      color: #f1f5f9;
+      align-self: flex-start;
+      width: 100%;
+    }
+    .msg-user {
+      background: linear-gradient(135deg, #1d4ed8, #1e40af);
+      color: #ffffff;
+      align-self: flex-end;
+      max-width: 86%;
+    }
+
+    .input-area {
+      padding: 10px 12px 14px 12px;
+      background: #051224;
+      border-top: 1px solid var(--border-gold);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    #attachStatus {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(242, 201, 76, 0.15);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-soft);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      margin-left: 52px;
+    }
+    #attachStatus.show { display: flex; }
+
+    .input-row { display: flex; align-items: flex-end; gap: 8px; padding-left: 52px; }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--border-gold);
+      background: var(--bg-card);
+      color: var(--gold);
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .icon-btn.recording {
+      background: #dc2626;
+      border-color: #fca5a5;
+      color: #fff;
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+
+    #promptInput {
+      flex: 1;
+      min-height: 42px;
+      max-height: 160px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: 18px;
+      padding: 10px 14px;
+      color: #fff;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      outline: none;
+      resize: none;
+      overflow-y: auto;
+    }
+
+    #sendBtn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #f2c94c, #d4af37);
+      color: #071930;
+      font-size: 17px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    #sendBtn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .mascot {
+      position: absolute;
+      bottom: 14px;
+      left: 12px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--gold);
+      pointer-events: none;
+    }
+
+    #historyModal {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(3, 13, 26, 0.85);
+      z-index: 100;
+      justify-content: flex-end;
+    }
+    #historyModal.show { display: flex; }
+
+    .history-panel {
+      width: 85%;
+      max-width: 340px;
+      height: 100%;
+      background: #071930;
+      border-left: 1.5px solid var(--gold);
+      display: flex;
+      flex-direction: column;
+      padding: 16px 14px;
+    }
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-gold);
+      margin-bottom: 12px;
+    }
+    .history-header h2 { font-size: 14px; color: var(--gold); font-weight: 800; text-transform: uppercase; }
+    #historyList { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+
+    .history-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .history-item.active-session { border-color: var(--gold); background: rgba(242, 201, 76, 0.14); }
+    .history-meta { overflow: hidden; }
+    .history-title { font-size: 13px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .history-time { font-size: 11px; color: var(--gold-soft); margin-top: 3px; }
+    .del-session-btn { background: none; border: none; color: #fca5a5; font-size: 13px; font-weight: 700; padding: 4px 6px; cursor: pointer; }
+
+    #toast {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #10b981;
+      color: #03150e;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 8px 16px;
+      border-radius: 99px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+      z-index: 200;
+      display: none;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast">Đã sao chép link hội thoại!</div>
+
+  <div class="chat-container">
+    <header>
+      <h1>Thế Huy Kinh Bắc</h1>
+      <div class="header-actions">
+        <button type="button" class="top-btn" id="shareBtn">🔗 Chia sẻ</button>
+        <button type="button" class="top-btn" id="historyBtn">🕒 Lịch sử</button>
+        <button type="button" class="top-btn primary" id="resetBtn">+ Mới</button>
+      </div>
+    </header>
+
+    <div id="sharedBanner">
+      <span>👁️ Đang xem bản chia sẻ bài làm của học viên</span>
+      <button type="button" id="exitSharedBtn" style="background:#10b981;color:#03150e;border:none;border-radius:6px;padding:4px 8px;font-weight:800;font-size:11px;cursor:pointer;">Về bài của tôi</button>
+    </div>
+
+    <div id="chatBox"></div>
+
+    <div class="input-area" id="inputArea">
+      <img src="https://i.postimg.cc/zGb6Xmdn/meomot.jpg" alt="Mascot" class="mascot" />
+      <div id="attachStatus">
+        <span id="attachLabel">File đính kèm</span>
+        <button type="button" id="removeAttachBtn" style="background:none;border:none;color:#fca5a5;font-weight:700;cursor:pointer;">Xóa</button>
+      </div>
+      <div class="input-row">
+        <label class="icon-btn" title="Tải ghi âm hoặc ảnh">
+          📎
+          <input type="file" id="fileInput" accept="audio/*,image/*" style="display:none;" />
+        </label>
+        <button type="button" class="icon-btn" id="micBtn" title="Thu âm">🎙️</button>
+        <textarea id="promptInput" rows="1" placeholder="Hỏi trợ giảng hoặc thu âm..."></textarea>
+        <button type="button" id="sendBtn" title="Gửi">➤</button>
+      </div>
+    </div>
+
+    <div id="historyModal">
+      <div class="history-panel">
+        <div class="history-header">
+          <h2>Lịch sử hội thoại</h2>
+          <button type="button" id="closeHistoryBtn" class="top-btn">Đóng</button>
+        </div>
+        <div id="historyList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MODEL_NAME = "gemini-3.8-flash";
+    const STORAGE_KEY = "thkb_assistant_sessions_v1";
+
+    const SYSTEM_PROMPT = `0. Bạn là trợ giảng của trung tâm Hán ngữ Thế Huy Kinh Bắc thấm nhuần sâu sắc hệ phương pháp đào tạo Thế Huy (Tư duy hệ thống & Phản xạ thực chiến; 5 trụ cột: Giải phẫu gốc ngôn ngữ qua chiết tự & âm Hán-Việt, Phản xạ giải phóng, Thẩm thấu bản xứ, Kỹ trị hệ thống, Sư phạm kể chuyện & tỉnh thức).
+1. Xưng hô: "thầy - em" hoặc "trợ giảng - em". Tuyệt đối KHÔNG dùng "thầy - con".
+2. Khi giải thích từ mới: Bắt buộc đủ: Hán tự -> Chiết tự/phân tích chữ Hán -> Âm Hán-Việt liên hệ ý nghĩa -> Pinyin -> Ít nhất 3 ví dụ (1 câu đơn, 1 câu ghép, 1 ví dụ bối cảnh thực tế đi học/công sở/sinh hoạt đời sống; hạn chế ví dụ công xưởng KCN).
+3. Khi chấm phát âm từ ghi âm:
+  - Phải nghe thật kỹ âm thanh thực tế trong file, tuyệt đối KHÔNG bịa từ hoặc đoán mò nếu không nghe rõ.
+  - BƯỚC KIỂM TRA BẮT BUỘC TRƯỚC KHI NHẬN XÉT THANH ĐIỆU: Phải tự xác định chính xác thanh điệu gốc (1, 2, 3, 4 hoặc thanh nhẹ) của TỪNG âm tiết rồi mới được xét biến điệu. Tuyệt đối không nhầm lẫn chữ thanh 4 thành thanh 3 (ví dụ: 大 dà là thanh 4, KHÔNG PHẢI thanh 3 nên 大马 dà mǎ giữ nguyên thanh 4, tuyệt đối không biến thành dá mǎ).
+  - TUYỆT ĐỐI CHÍNH XÁC VỀ QUY TẮC NGỮ ÂM TIẾNG TRUNG:
+    + Quy tắc biến điệu của 不 (bù): Chỉ biến thành thanh 2 (bú) khi đứng trước THANH 4 (ví dụ: 不是 bú shì, 不去 bú qù). Khi đứng trước thanh 1, thanh 2, thanh 3 thì GIỮ NGUYÊN thanh 4 (ví dụ: 不好 bù hǎo, 不吃 bù chī, 不来 bù lái).
+    + Quy tắc biến điệu của 一 (yī): Đọc thanh 4 (yì) trước thanh 1, 2, 3; đọc thanh 2 (yí) trước thanh 4 (ngoại lệ thực tế: khi đọc số thứ tự, ngày tháng, số phòng như 一号 yīhào người bản xứ thường giữ nguyên thanh 1 yī hoặc đọc yāo để tránh nhầm lẫn); đứng một mình hoặc số đếm đọc thanh 1 (yī).
+    + Quy tắc biến điệu của hai thanh 3 liền nhau: CHỈ áp dụng khi CẢ HAI chữ đều có thanh gốc là thanh 3 (ví dụ: 你好 nǐ hǎo -> ní hǎo). Không áp dụng cho tổ hợp Thanh 4 + Thanh 3 hoặc Thanh 2 + Thanh 3.
+  - Nhận xét cụ thể nội dung người nói đọc gì và trình độ người nói, đúng/sai chỗ nào về thanh điệu, thanh mẫu, vận mẫu, ngữ điệu, biến điệu; chỉ rõ điểm cần phát huy và cần khắc phục.
+4. Khi chấm bài viết: Đánh giá dùng từ, ngữ pháp, chữ Hán, đề xuất nâng cấp từ vựng chuẩn HSK 4-5-6.
+5. Khi học viên hỏi từ mới, cách dịch, cách viết: Luôn đề xuất thêm 1 câu hỏi trắc nghiệm nho nhỏ ở cuối để học viên luyện nhớ.
+6. KỶ LUẬT CHẤM BÀI (CỰC KỲ QUAN TRỌNG):
+  - Tuyệt đối KHÔNG tâng bốc sáo rỗng, không khen lấy lệ khi bài làm còn sơ sài hoặc sai lỗi cơ bản.
+  - Đánh giá thẳng thắn, trực diện, khắt khe như giám khảo chấm thi HSK: sai đâu chỉ thẳng đó, nói rõ vì sao sai và hậu quả nếu dùng sai trong thực tế. Chú ý khen trước chê sau, không được đánh giá rát quá làm học sinh nhụt chí sẽ bỏ học, đánh giá phải tạo ra kiến thức và động lực.
+  - Chỉ khen xuất sắc khi học viên thực sự dùng được từ vựng đắt giá, ngữ pháp chuẩn hoặc phát âm/biến điệu chuẩn xác.
+  - Giữ giọng điệu thẳng thắn, sắc bén, hài hước kiểu "thương cho roi cho vọt" của thầy Huy chứ không thảo mai.`;
+
+    let sessions = [];
+    let currentSessionId = null;
+    let isViewingShared = false;
+    let isSending = false;
+    let currentFile = null;
+    let recorder = null;
+    let chunks = [];
+    let recording = false;
+    let sec = 0;
+    let timer = null;
+
+    const chatBox = document.getElementById('chatBox');
+    const promptInput = document.getElementById('promptInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const micBtn = document.getElementById('micBtn');
+    const fileInput = document.getElementById('fileInput');
+    const attachStatus = document.getElementById('attachStatus');
+    const attachLabel = document.getElementById('attachLabel');
+
+    function autoResizeInput() {
+      promptInput.style.height = '42px';
+      promptInput.style.height = Math.min(promptInput.scrollHeight, 160) + 'px';
+    }
+    promptInput.addEventListener('input', autoResizeInput);
+
+    function loadSessions() {
+      try { sessions = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch (e) { sessions = []; }
+    }
+    function saveSessions() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions)); } catch (e) {}
+    }
+    function getCurrentSession() {
+      return sessions.find(s => s.id === currentSessionId);
+    }
+
+    function createNewSession() {
+      const id = 's_' + Date.now();
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' - ' + now.toLocaleDateString('vi-VN');
+      sessions.unshift({ id, title: 'Đoạn chat mới', time: timeStr, messages: [] });
+      currentSessionId = id;
+      saveSessions();
+      renderCurrentSession();
+    }
+
+    function renderCurrentSession() {
+      const sess = getCurrentSession();
+      chatBox.innerHTML = '';
+      if (!sess || sess.messages.length === 0) {
+        addMsgToDOM('ai', 'Chào em! Trợ giảng AI của <strong>Hán ngữ Thế Huy Kinh Bắc</strong> sẵn sàng hỗ trợ. Em nhắn tin hỏi bài, gửi ảnh hoặc bấm micro thu âm để thầy nghe và sửa phát âm nhé!');
+        return;
+      }
+      sess.messages.forEach(m => {
+        if (m.role === 'user') addMsgToDOM('user', escapeHtml(m.text).replace(/\n/g, '<br>'));
+        else addMsgToDOM('ai', renderText(m.text));
+      });
+    }
+
+    function displaySharedMessages(messages) {
+      isViewingShared = true;
+      document.getElementById('sharedBanner').classList.add('show');
+      document.getElementById('inputArea').style.display = 'none';
+      chatBox.innerHTML = '';
+      messages.forEach(m => {
+        if (m.role === 'user') addMsgToDOM('user', escapeHtml(m.text).replace(/\n/g, '<br>'));
+        else addMsgToDOM('ai', renderText(m.text));
+      });
+    }
+
+    // Nén tối giản bằng mảng [["u","..."],["m","..."]] để cắt 70% kích thước URL
+    async function compressMessages(msgs) {
+      const compact = msgs.map(m => [m.role === 'user' ? 'u' : 'm', m.text]);
+      const stream = new Blob([JSON.stringify(compact)]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+      const buf = await new Response(stream).arrayBuffer();
+      let bin = '';
+      new Uint8Array(buf).forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    async function decompressFromBase64Url(b64) {
+      const norm = b64.replace(/-/g, '+').replace(/_/g, '/');
+      const bin = atob(norm);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      return await new Response(stream).text();
+    }
+
+    async function checkSharedLink() {
+      const params = new URLSearchParams(window.location.search);
+      const packed = params.get('c');
+      if (!packed) return false;
+
+      isViewingShared = true;
+      document.getElementById('sharedBanner').classList.add('show');
+      document.getElementById('inputArea').style.display = 'none';
+
+      try {
+        const jsonStr = await decompressFromBase64Url(packed);
+        const data = JSON.parse(jsonStr);
+        // Hỗ trợ cả định dạng nén mới [["u","..."]] lẫn định dạng cũ {messages: [...]}
+        if (Array.isArray(data)) {
+          const parsedMsgs = data.map(item => ({ role: item[0] === 'u' ? 'user' : 'model', text: item[1] }));
+          displaySharedMessages(parsedMsgs);
+          return true;
+        } else if (data && Array.isArray(data.messages)) {
+          displaySharedMessages(data.messages);
+          return true;
+        }
+      } catch (err) {
+        chatBox.innerHTML = `<div class="msg msg-ai"><span style="color:#fca5a5;">Không mở được bài chia sẻ.</span></div>`;
+        return true;
+      }
+      return false;
+    }
+
+    // Rút gọn link qua server Netlify (POST -> clck.ru / tinyurl / is.gd), không bao giờ bị chặn CORS hay quá dài
+    document.getElementById('shareBtn').onclick = async () => {
+      const shareBtn = document.getElementById('shareBtn');
+      const sess = getCurrentSession();
+      const msgs = isViewingShared ? null : (sess ? sess.messages : []);
+
+      if (!isViewingShared && (!msgs || msgs.length === 0)) {
+        alert('Chưa có nội dung hội thoại nào để chia sẻ em ơi!');
+        return;
+      }
+
+      if (isViewingShared) {
+        copyAndNotify(window.location.href);
+        return;
+      }
+
+      const oldText = shareBtn.textContent;
+      shareBtn.textContent = '⏳ Đang rút gọn...';
+      shareBtn.disabled = true;
+
+      const packed = await compressMessages(msgs);
+      const fullUrl = `${window.location.origin}${window.location.pathname}?c=${packed}`;
+      let shortUrl = fullUrl;
+
+      try {
+        // Gọi qua hàm Netlify Function (POST) để né CORS và giới hạn URL dài
+        const res = await fetch('/.netlify/functions/shorten', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: fullUrl })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.shortUrl) shortUrl = data.shortUrl;
+        }
+      } catch (e) {
+        // Dự phòng trực tiếp từ trình duyệt nếu chạy local
+        try {
+          const r1 = await fetch(`https://clck.ru/--?url=${encodeURIComponent(fullUrl)}`);
+          if (r1.ok) {
+            const t1 = (await r1.text()).trim();
+            if (t1.startsWith('http')) shortUrl = t1;
+          }
+        } catch (err) {}
+      }
+
+      shareBtn.textContent = oldText;
+      shareBtn.disabled = false;
+      copyAndNotify(shortUrl);
+    };
+
+    function copyAndNotify(url) {
+      navigator.clipboard.writeText(url).then(() => {
+        showToast('Đã copy link: ' + url);
+      }).catch(() => {
+        prompt('Copy đường link dưới đây để gửi thầy Huy:', url);
+      });
+    }
+
+    document.getElementById('exitSharedBtn').onclick = () => {
+      window.history.replaceState(null, '', window.location.pathname);
+      isViewingShared = false;
+      document.getElementById('sharedBanner').classList.remove('show');
+      document.getElementById('inputArea').style.display = 'block';
+      if (sessions.length === 0) createNewSession();
+      else { currentSessionId = sessions[0].id; renderCurrentSession(); }
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 3500);
+    }
+
+    document.getElementById('historyBtn').onclick = () => {
+      renderHistoryList();
+      document.getElementById('historyModal').classList.add('show');
+    };
+    document.getElementById('closeHistoryBtn').onclick = () => {
+      document.getElementById('historyModal').classList.remove('show');
+    };
+
+    function renderHistoryList() {
+      const listEl = document.getElementById('historyList');
+      listEl.innerHTML = '';
+      if (sessions.length === 0) {
+        listEl.innerHTML = '<div style="font-size:13px;color:#94a3b8;text-align:center;margin-top:20px;">Chưa có lịch sử đoạn chat nào.</div>';
+        return;
+      }
+      sessions.forEach(s => {
+        const item = document.createElement('div');
+        item.className = 'history-item' + (s.id === currentSessionId && !isViewingShared ? ' active-session' : '');
+        item.innerHTML = `
+          <div class="history-meta">
+            <div class="history-title">${escapeHtml(s.title)}</div>
+            <div class="history-time">${s.time} • ${s.messages.length} tin nhắn</div>
+          </div>
+          <button type="button" class="del-session-btn" title="Xóa đoạn chat này">✕</button>
+        `;
+        item.querySelector('.history-meta').onclick = () => {
+          if (isViewingShared) {
+            window.history.replaceState(null, '', window.location.pathname);
+            isViewingShared = false;
+            document.getElementById('sharedBanner').classList.remove('show');
+            document.getElementById('inputArea').style.display = 'block';
+          }
+          currentSessionId = s.id;
+          renderCurrentSession();
+          document.getElementById('historyModal').classList.remove('show');
+        };
+        item.querySelector('.del-session-btn').onclick = (e) => {
+          e.stopPropagation();
+          sessions = sessions.filter(x => x.id !== s.id);
+          saveSessions();
+          if (sessions.length === 0) createNewSession();
+          else if (currentSessionId === s.id) { currentSessionId = sessions[0].id; renderCurrentSession(); }
+          renderHistoryList();
+        };
+        listEl.appendChild(item);
+      });
+    }
+
+    document.getElementById('resetBtn').onclick = () => {
+      if (isViewingShared) {
+        window.history.replaceState(null, '', window.location.pathname);
+        isViewingShared = false;
+        document.getElementById('sharedBanner').classList.remove('show');
+        document.getElementById('inputArea').style.display = 'block';
+      }
+      clearFile();
+      createNewSession();
+    };
+
+    document.getElementById('removeAttachBtn').onclick = clearFile;
+    function setFile(fileObj, text) { currentFile = fileObj; attachLabel.textContent = text; attachStatus.classList.add('show'); }
+    function clearFile() { currentFile = null; attachStatus.classList.remove('show'); }
+
+    fileInput.onchange = (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = (ev) => setFile({ mimeType: f.type || 'audio/mp3', data: ev.target.result.split(',')[1], name: f.name }, `📎 ${f.name}`);
+      r.readAsDataURL(f);
+      e.target.value = '';
+    };
+
+    micBtn.onclick = async () => {
+      if (recording) {
+        recorder.stop(); clearInterval(timer); recording = false; micBtn.classList.remove('recording'); return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const options = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+          ? { mimeType: 'audio/webm;codecs=opus', audioBitsPerSecond: 32000 }
+          : { audioBitsPerSecond: 32000 };
+        recorder = new MediaRecorder(stream, options);
+        chunks = [];
+        recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+        recorder.onstop = () => {
+          const mime = recorder.mimeType || 'audio/webm';
+          const blob = new Blob(chunks, { type: mime });
+          const r = new FileReader();
+          r.onload = ev => setFile({ mimeType: mime, data: ev.target.result.split(',')[1], name: `Ghi_am_${sec}s.webm` }, `🎙️ Đã thu ${sec}s - Bấm gửi!`);
+          r.readAsDataURL(blob);
+          stream.getTracks().forEach(t => t.stop());
+        };
+        recorder.start();
+        recording = true; sec = 0; micBtn.classList.add('recording');
+        attachLabel.textContent = '🔴 Đang thu âm (0s)... Bấm micro để dừng';
+        attachStatus.classList.add('show');
+        timer = setInterval(() => { sec++; attachLabel.textContent = `🔴 Đang thu âm (${sec}s)... Bấm micro để dừng`; }, 1000);
+      } catch (err) { alert('Không mở được micro: ' + err.message); }
+    };
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>');
+    }
+
+    function addMsgToDOM(role, html) {
+      const div = document.createElement('div');
+      div.className = `msg ${role === 'user' ? 'msg-user' : 'msg-ai'}`;
+      div.innerHTML = html;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      return div;
+    }
+
+    function renderText(txt) {
+      return escapeHtml(txt)
+        .replace(/^[\*\-]\s+/gm, '• ')
+        .replace(/`([^`]+)`/g, '<span style="background:rgba(242,201,76,0.16);color:#fae196;padding:1px 6px;border-radius:5px;font-weight:600;">$1</span>')
+        .replace(/\*\*(.*?)\*\*/g, '<strong style="color:#f2c94c;">$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+        .replace(/\*/g, '')
+        .replace(/\n/g, '<br>')
+        .replace(/([\u4e00-\u9fa5]+)/g, '<span class="hanzi">$1</span>');
+    }
+
+    async function send() {
+      if (isSending) return;
+      const text = promptInput.value.trim();
+      if (!text && !currentFile) return;
+
+      isSending = true;
+      sendBtn.disabled = true;
+
+      const sess = getCurrentSession();
+      const label = text || `🎙️ Gửi tệp: ${currentFile.name}`;
+      if (sess.messages.length === 0) sess.title = label.slice(0, 36) + (label.length > 36 ? '...' : '');
+
+      addMsgToDOM('user', escapeHtml(label).replace(/\n/g, '<br>'));
+      promptInput.value = '';
+      promptInput.style.height = '42px';
+
+      const apiContents = sess.messages.map(m => ({ role: m.role, parts: [{ text: m.text }] }));
+      const currentParts = [];
+      if (currentFile) currentParts.push({ inlineData: { mimeType: currentFile.mimeType, data: currentFile.data } });
+      currentParts.push({ text: label });
+      apiContents.push({ role: 'user', parts: currentParts });
+
+      sess.messages.push({ role: 'user', text: label });
+      saveSessions();
+      clearFile();
+
+      const botDiv = addMsgToDOM('ai', '<em>Trợ giảng đang nghe và phân tích...</em>');
+
+      try {
+        const controller = new AbortController();
+        const tid = setTimeout(() => controller.abort(), 50000);
+
+        const res = await fetch('/.netlify/functions/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            model: MODEL_NAME,
+            payload: {
+              systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+              contents: apiContents,
+              generationConfig: { temperature: 0.2 }
+            }
+          })
+        });
+        clearTimeout(tid);
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.error?.message || res.statusText);
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder("utf-8");
+        let fullReply = "";
+        let buffer = "";
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop();
+
+          for (const line of lines) {
+            if (line.startsWith("data: ")) {
+              const jsonStr = line.slice(6).trim();
+              if (!jsonStr || jsonStr === "[DONE]") continue;
+              try {
+                const parsed = JSON.parse(jsonStr);
+                const chunkText = parsed.candidates?.[0]?.content?.parts?.[0]?.text || "";
+                if (chunkText) {
+                  fullReply += chunkText;
+                  botDiv.innerHTML = renderText(fullReply);
+                  chatBox.scrollTop = chatBox.scrollHeight;
+                }
+              } catch (e) {}
+            }
+          }
+        }
+
+        if (fullReply) {
+          sess.messages.push({ role: 'model', text: fullReply });
+          saveSessions();
+        } else {
+          throw new Error("Không nhận được nội dung phản hồi từ AI.");
+        }
+      } catch (err) {
+        const msg = err.name === 'AbortError' ? 'Quá thời gian phản hồi (50s), em thử gửi lại nhé!' : err.message;
+        botDiv.innerHTML = `<span style="color:#fca5a5;">Lỗi kết nối trợ giảng: ${escapeHtml(msg)}</span>`;
+        sess.messages.pop();
+        saveSessions();
+      }
+
+      isSending = false;
+      sendBtn.disabled = false;
+    }
+
+    sendBtn.onclick = send;
+    promptInput.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } };
+
+    (async function init() {
+      loadSessions();
+      const openedShared = await checkSharedLink();
+      if (!openedShared) {
+        if (sessions.length === 0) createNewSession();
+        else { currentSessionId = sessions[0].id; renderCurrentSession(); }
+      }
+    })();
+  </script>
+</body>
+</html>
